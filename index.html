@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spaghetti Splatting</title>
+  <meta name="description" content="Spaghetti Splatting: Differentiating Curvilinear Dirac Masses via Convolution">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap">
+  <link rel="icon" href="static/images/favicon-32.png?v=20261109b" sizes="32x32" type="image/png">
+  <link rel="icon" href="static/images/favicon.svg?v=20261109b" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="static/images/apple-touch-icon.png?v=20261109b">
+  <link rel="stylesheet" href="static/css/style.css?v=20261110a">
+</head>
+<body>
+  <main class="page">
+
+    <header class="hero">
+      <h1 class="title title-art">
+        <video class="title-media" autoplay muted playsinline preload="auto"
+               poster="static/images/title.webp" aria-hidden="true">
+          <source src="static/images/title.mp4" type="video/mp4">
+        </video>
+        <span class="visually-hidden">Spaghetti Splatting</span>
+      </h1>
+      <p class="subtitle">Differentiating Curvilinear Dirac Masses via Convolution</p>
+      <p class="authors">
+        <span class="author"><a href="https://shramko.ca/">George Shramko</a><sup>1</sup></span>
+        <span class="author"><a href="https://shrisudhan.github.io">Shrisudhan Govindarajan</a><sup>1,2</sup></span>
+        <span class="author"><a href="https://rudylam.github.io/">Rudy Lam</a><sup>1</sup></span>
+        <span class="author"><a href="https://xieyizheng.com">Yizheng Xie</a><sup>1</sup></span>
+        <span class="author-break" aria-hidden="true"></span>
+        <span class="author"><a href="https://scholar.google.com/citations?user=h-qFKrQAAAAJ">Daniel Rebain</a><sup>2,3</sup></span>
+        <span class="author"><a href="https://davidlindell.com">David B. Lindell</a><sup>4</sup></span>
+        <span class="author"><a href="https://theialab.ca">Andrea Tagliasacchi</a><sup>1,2,4</sup></span>
+      </p>
+      <p class="affiliations">
+        <span><sup>1</sup>Simon Fraser University</span>
+        <span><sup>2</sup>Wayve Labs</span>
+        <span><sup>3</sup>University of British Columbia</span>
+        <span><sup>4</sup>University of Toronto</span>
+      </p>
+      <nav class="links" aria-label="Paper links">
+        <a class="link-button" href="static/pdf/spaghetti_splatting.pdf?v=20261109b">Paper</a>
+        <a class="link-button" href="https://arxiv.org/abs/2611.12716">arXiv</a>
+        <span class="code-slot"><a class="link-button is-disabled" href="#" aria-disabled="true" tabindex="-1">Supplement</a><span class="code-eta">ETA: Nov 13</span></span>
+        <span class="code-slot"><a class="link-button" href="https://github.com/theialab/spaghetti-splatting">Code</a><span class="code-eta">ETA: Nov 23</span></span>
+        <details class="link-dropdown">
+          <summary class="link-button">Viewer &#9662;</summary>
+          <div class="link-menu">
+            <a href="scenes/?scene=room_300k">Room (small)</a>
+            <a href="scenes/?scene=room_full">Room (full)</a>
+            <a href="scenes/?scene=sauce">Pasta</a>
+            <a href="honeybee/?scene=honeybee_500k">Honeybee</a>
+          </div>
+        </details>
+        <a class="link-button" href="#bibtex">BibTeX</a>
+      </nav>
+    </header>
+
+    <figure class="teaser">
+      <video src="videos/overview/teaser_v20.mp4?v=20" poster="videos/overview/teaser_v20.jpg?v=20" autoplay muted loop playsinline controls preload="metadata"
+             aria-label="Teaser video: the spaghetti plate explodes into the Spaghetti Splatting title; a 3D Gaussian is a point convolved with a kernel, a curve generalizes the point, every noodle grows as a curve, and the scene is optimized from photos. Narrated; muted by default"></video>
+    </figure>
+
+    <section class="section" id="abstract">
+      <h2>Abstract</h2>
+      <p class="abstract">
+        In production systems, 3D geometry is represented by primitives such as points, lines, and triangles, as rendering hardware is optimized to generate images from them very efficiently.
+        Learning such primitives from images by volume rendering is challenging, as they are Dirac masses defined at infinitesimal locations in space.
+        EWA splatting, Poisson reconstruction, and 3D Gaussian Splatting overcome this by convolving Dirac masses with a low-frequency kernel, a recipe that generalizes along two axes: the kernel and the primitive.
+        As points and triangles have already received significant attention, we investigate this recipe for <em>curvilinear</em> primitives, and introduce Spaghetti Splatting.
+        We approximate curves by polylines whose convolution converges to that of the convolution of the continuous curve, and volume render each segment so that connected segments composite without overcounting at their joints.
+        For fast training and inference, we linearize the camera projection per segment, which accommodates kernels beside Gaussians, such as Beta kernels.
+        As a point is a curve of zero length, our representation is a strict superset of 3D Gaussian Splatting.
+        Hence, it remains competitive with the state-of-the-art on general scenes, outperforms methods specialized to line-like geometry, natively supports anti-aliasing, and produces long connected strands that are directly amenable to physics simulation.
+      </p>
+    </section>
+
+    <section class="section" id="honeybee">
+      <figure class="teaser">
+        <video src="videos/honeybee/bee_teaser_x_v1.mp4?v=1" poster="videos/honeybee/bee_teaser_x_v1.jpg?v=1" autoplay muted loop playsinline controls preload="metadata"
+               aria-label="Spaghetti Splatting reconstruction of a bumblebee; simulated wind moves the fur curves; the split view shows the curves and the rendered image during the optimization"></video>
+      </figure>
+      <p class="abstract" style="margin-top:14px">
+        We reconstruct a bumblebee with Spaghetti Splatting and simulate wind on its fur curves.
+        The split view shows the optimization: the curves on the left and the rendered image on the right.
+        You can explore the reconstruction with live wind in our interactive viewer, linked above under Viewer.
+      </p>
+      <p class="teaser-caption">
+        We thank <a href="https://x.com/DanyBittel" target="_blank" rel="noopener">Dany Bittel</a> for providing the bumblebee capture data, and Will Eastcott for showing a 3DGS reconstruction of it to the world.
+      </p>
+    </section>
+
+    <section class="section" id="thin-structures">
+      <figure class="teaser">
+        <video src="videos/zoom/zoom_compare.mp4?v=20261109g" poster="videos/zoom/zoom_compare.jpg?v=20261109g" autoplay muted loop playsinline preload="auto"
+               aria-label="Zoom into the garden grate and the counter onion bag: 3DGS-MCMC + SV8 on the left, Spaghetti Splatting + SV8 on the right, rendered image above, internal representation below"></video>
+      </figure>
+      <p class="abstract" style="margin-top:14px">
+        Spaghetti Splatting recovers thin structures, such as the wires of a drain grate and the mesh of an onion net, as connected segments that follow them.
+        3DGS-MCMC + SV8 represents the same structures with scattered points.
+        Because the segments stay connected, the reconstruction remains consistent when we render it from novel views.
+      </p>
+    </section>
+
+    <section class="section" id="method-wip">
+      <style>
+        .method-row-title { margin: 20px 0 10px; font-size: 1.1rem; font-weight: 600; }
+        .method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .method-cell { margin: 0; }
+        .method-cell video { display: block; width: 100%; height: auto; border-radius: 4px; background: #fff; }
+        .method-cell figcaption { margin-top: 6px; text-align: center; font-size: 0.95rem; }
+        @media (max-width: 700px) { .method-grid { grid-template-columns: 1fr; } }
+      </style>
+      <h2>Method</h2>
+      <p class="abstract">
+        Spaghetti Splatting extends the primitive of 3D Gaussian Splatting from points to curves.
+        EWA splatting, Poisson reconstruction, and 3D Gaussian Splatting all convolve Dirac masses with a low-frequency kernel.
+        This recipe generalizes along two axes: the kernel and the primitive.
+        As prior work studies points and triangles, we convolve curvilinear Dirac masses.
+        We approximate each curve by a polyline.
+        Its convolution with a kernel converges to that of the continuous curve as the segments shrink.
+        As a point is a curve of zero length, our representation is a strict superset of 3D Gaussian Splatting.
+      </p>
+      <div class="method-row-title">Kernel and Dirac mass</div>
+      <p class="abstract">
+        A 3D Gaussian is the convolution of a Dirac mass at a point with a Gaussian kernel.
+        We replace the point with a segment of learnable length and convolve the measure of the segment with the same kernel.
+        The same construction holds for other kernels, such as the Beta kernels of Deformable Beta Splatting.
+      </p>
+      <div class="method-grid">
+        <figure class="method-cell"><video src="videos/method/1_point_to_curve_gaussian.mp4" poster="videos/method/1_point_to_curve_gaussian.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>Point to curve, Gaussian kernel</figcaption></figure>
+        <figure class="method-cell"><video src="videos/method/2_point_to_curve_beta.mp4" poster="videos/method/2_point_to_curve_beta.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>Point to curve, Beta kernel</figcaption></figure>
+        <figure class="method-cell"><video src="videos/method/3_beta_anisotropic.mp4" poster="videos/method/3_beta_anisotropic.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>Anisotropic Beta kernel</figcaption></figure>
+      </div>
+      <div class="method-row-title">Per-segment rasterizer</div>
+      <div class="method-grid">
+        <figure class="method-cell"><video src="videos/method/5_convolution.mp4" poster="videos/method/5_convolution.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>Closed-form convolution</figcaption></figure>
+        <figure class="method-cell"><video src="videos/method/4_perspective_projection.mp4" poster="videos/method/4_perspective_projection.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>Perspective projection</figcaption></figure>
+        <figure class="method-cell"><video src="videos/method/6_compositing.mp4" poster="videos/method/6_compositing.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption>Front-to-back compositing</figcaption></figure>
+      </div>
+      <div class="method-row-title">One EWA per segment, scaled by inverse depth</div>
+      <p class="abstract">
+        The optical depth of a Gaussian-convolved segment along a camera ray has a closed form in the error function.
+        The closed form needs ray-dependent quantities for every pair of segment and pixel, which is too slow for training.
+        For fast training and inference, we linearize the perspective projection once per frame at the midpoint of each segment, as in EWA splatting.
+        We then scale the projected kernel along the segment with inverse depth, so the projected kernel shrinks with depth along the segment.
+        This linearization also supports Beta kernels.
+      </p>
+      <video src="videos/method/7_ewa_inverse_depth.mp4?v=20261109g" poster="videos/method/7_ewa_inverse_depth.jpg?v=20261109g" autoplay muted loop playsinline preload="metadata"
+             style="display:block;width:100%;height:auto;border-radius:4px;background:#fff"></video>
+      <div class="method-row-title">Exact subdivision</div>
+      <p class="abstract">
+        Each segment has an optical depth &tau; along a ray and the opacity &alpha;&nbsp;=&nbsp;1&nbsp;&minus;&nbsp;e<sup>&minus;&tau;</sup>.
+        We composite the segments front to back.
+        As the convolution and the optical depth are linear, splitting a segment into two halves that inherit its density per unit length splits its optical depth into two terms that sum to the original.
+        Alpha blending of the two halves then gives (1&nbsp;&minus;&nbsp;&alpha;<sub>1</sub>)(1&nbsp;&minus;&nbsp;&alpha;<sub>2</sub>)&nbsp;=&nbsp;e<sup>&minus;&tau;<sub>1</sub>&minus;&tau;<sub>2</sub></sup>&nbsp;=&nbsp;1&nbsp;&minus;&nbsp;&alpha;, the same transmittance as the parent.
+        Splitting a long segment during optimization thus keeps its density field and its opacity along every ray, so the rendered image does not change.
+      </p>
+      <video src="videos/method/8_exact_subdivision.mp4?v=20261109h" poster="videos/method/8_exact_subdivision.jpg?v=20261109h" autoplay muted loop playsinline preload="metadata"
+             style="display:block;width:100%;height:auto;border-radius:4px;background:#fff"></video>
+      <div class="method-row-title">Covariance alignment</div>
+      <p class="abstract">
+        The local x axis of each kernel is the direction of its segment.
+        When a polyline deforms, for example in a physics simulation, each kernel thus stays aligned with its segment.
+      </p>
+      <video src="videos/method/9_covariance_alignment.mp4?v=20261109g" poster="videos/method/9_covariance_alignment.jpg?v=20261109g" autoplay muted loop playsinline preload="metadata"
+             style="display:block;width:100%;height:auto;border-radius:4px;background:#fff"></video>
+      <div class="method-row-title">Many shapes from polylines</div>
+      <p class="abstract">
+        Here are some more examples of primitives achievable with our representation.
+      </p>
+      <video src="videos/method/method_primitives_wip.mp4" autoplay muted loop playsinline preload="metadata"
+             style="display:block;width:100%;height:auto;border-radius:4px;background:#fff"></video>
+    </section>
+
+    <section class="section" id="fuzzy">
+      <h2>Fuzzy</h2>
+      <p class="section-intro">Our reconstructions of scenes on the Fuzzy dataset.</p>
+      <div class="flythrough" data-flythrough="fuzzy">
+        <noscript>
+          <video class="noscript-video" src="videos/fuzzy/cactus1.mp4" poster="videos/fuzzy/cactus1.jpg" controls autoplay muted loop playsinline preload="metadata"></video>
+        </noscript>
+      </div>
+    </section>
+
+    <section class="section" id="shelly">
+      <h2>Shelly</h2>
+      <p class="section-intro">Our reconstructions of scenes on the Shelly dataset.</p>
+      <div class="flythrough" data-flythrough="shelly">
+        <noscript>
+          <video class="noscript-video" src="videos/shelly/fernvase.mp4" poster="videos/shelly/fernvase.jpg" controls autoplay muted loop playsinline preload="metadata"></video>
+        </noscript>
+      </div>
+    </section>
+
+    <section class="section" id="hair">
+      <h2>Hair: comparison with Gaussian Haircut</h2>
+      <p class="section-intro">Our reconstructions on GeomHair and Yuksel Curly scenes.</p>
+      <div class="flythrough" data-flythrough="hair">
+        <noscript>
+          <video class="noscript-video" src="videos/hair_gt/381.mp4" poster="videos/hair_gt/381.jpg" controls autoplay muted loop playsinline preload="metadata"></video>
+          <video class="noscript-video" src="videos/hair_gh/381.mp4" poster="videos/hair_gh/381.jpg" controls autoplay muted loop playsinline preload="metadata"></video>
+          <video class="noscript-video" src="videos/hair_ours/381.mp4" poster="videos/hair_ours/381.jpg" controls autoplay muted loop playsinline preload="metadata"></video>
+        </noscript>
+      </div>
+    </section>
+
+    <section class="section" id="mipnerf360">
+      <h2>Mip-NeRF 360</h2>
+      <p class="section-intro">Our reconstructions of scenes on the Mip-NeRF 360 dataset.</p>
+      <div class="flythrough" data-flythrough="mipnerf360">
+        <noscript>
+          <video class="noscript-video" src="videos/mipnerf360/counter.mp4" poster="videos/mipnerf360/counter.jpg" controls autoplay muted loop playsinline preload="metadata"></video>
+        </noscript>
+      </div>
+    </section>
+
+    <section class="section" id="bibtex">
+      <h2>BibTeX</h2>
+      <div class="bibtex">
+        <button class="copy-button" id="copy-bibtex" type="button">Copy</button>
+        <pre id="bibtex-entry">@article{shramko2026spaghetti,
+  title={Spaghetti Splatting: Differentiating Curvilinear Dirac Masses via Convolution},
+  author={Shramko, George and Govindarajan, Shrisudhan and Lam, Rudy and Xie, Yizheng and Rebain, Daniel and Lindell, David B. and Tagliasacchi, Andrea},
+  journal={arXiv preprint arXiv:2611.12716},
+  year={2026}
+}</pre>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer"></footer>
+
+  <script src="static/js/compare.js?v=20261109i"></script>
+  <script>
+    (function () {
+      'use strict';
+      var button = document.getElementById('copy-bibtex');
+      var entry = document.getElementById('bibtex-entry');
+
+      function showResult(text) {
+        button.textContent = text;
+        setTimeout(function () { button.textContent = 'Copy'; }, 1500);
+      }
+
+      function copyBySelection() {
+        var range = document.createRange();
+        range.selectNodeContents(entry);
+        var selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        var copied = false;
+        try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+        if (copied) showResult('Copied');
+      }
+
+      button.addEventListener('click', function () {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(entry.textContent).then(function () { showResult('Copied'); }, copyBySelection);
+        } else {
+          copyBySelection();
+        }
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var menu = document.querySelector('.link-dropdown');
+      if (!menu) return;
+      document.addEventListener('click', function (e) { if (!menu.contains(e.target)) menu.open = false; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') menu.open = false; });
+    })();
+  </script>
+</body>
+</html>
